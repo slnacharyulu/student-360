@@ -1,0 +1,109 @@
+1. Prepare Snowflake
+
+create database education_360;
+CREATE SCHEMA education_360.s1;
+CREATE WAREHOUSE load_wh WAREHOUSE_SIZE = 'XSMALL' AUTO_SUSPEND = 60;
+
+2. Recreate the table structures in Snowflake
+Get the DDL from MySQL (SHOW CREATE TABLE tablename;) and convert the data types, since Snowflake differs:
+
+use role sysadmin;
+use database education_360;
+use schema s1;
+
+Below are the table structures in snowflake
+
+CREATE TABLE students (
+    StudentID INT NOT NULL,
+    StudentName VARCHAR,
+    Age INT,
+    Gender VARCHAR,
+    Class INT,
+    Section VARCHAR,
+    City VARCHAR,
+    PRIMARY KEY (StudentID)
+);
+
+
+CREATE TABLE academicperformance (
+    PerformanceID INT NOT NULL,
+    StudentID INT,
+    ExamPercentage FLOAT,
+    PRIMARY KEY (PerformanceID),
+    CONSTRAINT academicperformance_ibfk_1
+        FOREIGN KEY (StudentID) REFERENCES students (StudentID)
+);
+
+CREATE TABLE studentactivities (
+    ActivityID INT NOT NULL,
+    StudentID INT,
+    CurricularActivities VARCHAR,
+    PRIMARY KEY (ActivityID),
+    CONSTRAINT studentactivities_ibfk_1
+        FOREIGN KEY (StudentID) REFERENCES students (StudentID)
+);
+
+CREATE TABLE feedetails (
+    FeeID INT NOT NULL,
+    StudentID INT,
+    TotalFees FLOAT,
+    FeesPaid FLOAT,
+    FeesStatus VARCHAR,
+    PRIMARY KEY (FeeID),
+    CONSTRAINT feedetails_ibfk_1
+        FOREIGN KEY (StudentID) REFERENCES students (StudentID)
+);
+
+CREATE TABLE attendance (
+    AttendanceID INT NOT NULL,
+    StudentID INT,
+    AttendancePercent FLOAT,
+    PRIMARY KEY (AttendanceID),
+    CONSTRAINT attendance_ibfk_1
+        FOREIGN KEY (StudentID) REFERENCES students (StudentID)
+);
+
+
+3. Export data from MySQL to CSV
+
+MySQL Workbench Export Wizard (easiest, no server settings needed)
+In the Navigator, expand your schema, right-click the students table, and choose Table Data Export Wizard.
+Select the columns, then choose CSV and a destination folder on your own machine.
+Finish the wizard. Repeat for the other four tables, or tick all five tables at once in the schema's export wizard.
+
+4. Create a file format and stage in Snowflake
+
+CREATE OR REPLACE FILE FORMAT my_csv_format
+  TYPE = 'CSV'
+  FIELD_DELIMITER = ','
+  FIELD_OPTIONALLY_ENCLOSED_BY = '"'
+  SKIP_HEADER = 1
+  NULL_IF = ('NULL','\\N');
+
+CREATE STAGE my_stage FILE_FORMAT = my_csv_format;
+
+
+5.Upload files to the stage
+
+Right click on staging -->Open in Horizon catalog-->click on upload files and browse the csv files and 	click on upload
+Note:Here while uploading check the database, schema and stage names.
+
+6.Once uploaded check with below command
+List @my_stage;
+
+7. Load with COPY INTO
+
+COPY INTO academicperformance
+FROM @my_stage/academicperformance.csv
+FILE_FORMAT = (FORMAT_NAME = my_csv_format)
+ON_ERROR = 'ABORT_STATEMENT';
+
+Note:Here repeat this query once change the table name and csv file name
+
+8.Validate
+Example
+-- Compare row counts in both systems
+SELECT COUNT(*) FROM employees;
+
+-- Compare aggregates
+SELECT SUM(salary), MIN(hire_date), MAX(hire_date) FROM employees;
