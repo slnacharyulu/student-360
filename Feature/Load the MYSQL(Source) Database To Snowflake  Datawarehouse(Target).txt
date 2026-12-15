@@ -1,5 +1,5 @@
 1. Prepare Snowflake
-
+use role sysadmin;
 create database education_360;
 CREATE SCHEMA education_360.s1;
 CREATE WAREHOUSE load_wh WAREHOUSE_SIZE = 'XSMALL' AUTO_SUSPEND = 60;
