@@ -1,0 +1,6 @@
+GitHub website only (no commands)
+Open your new repo and click Add file → Create new file.
+In the name box, type src/.gitkeep. Typing the / automatically creates the folder.
+Click Commit changes, then Commit changes again in the popup.
+Repeat for docs/.gitkeep, deployments/.gitkeep, database/.gitkeep and api/.gitkeep.
+Create the three files the same way: project.toml, Readme.md and .gitignore. These need at least one line of content, so type a title or a comment like # project config
