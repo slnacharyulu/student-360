@@ -42,11 +42,6 @@ books = [p1,p2]
 
 my_library=Library(books)
 
-'''all_books = my_Library.get_books()
-found_book = my_Library.find_by_name("srinivas story")
-found_by_id = my_Library.find_by_isbn(12345678)'''
-
-
 # 1. Check get_books()
 print("--- All Books ---")
 all_books = my_library.get_books()
